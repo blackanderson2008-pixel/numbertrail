@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">格格必入</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_daily">每日挑戰</string>
+    <string name="nav_campaign">主線關卡</string>
+    <string name="nav_practice">自由練習</string>
+    <string name="nav_ladder">連勝天梯</string>
+
+    <!-- Campaign Map -->
+    <string name="campaign_title">主線關卡地圖</string>
+    <string name="campaign_subtitle">4 種棋盤尺寸 · 各 100 關漸進挑戰</string>
+    <string name="campaign_continue_cta">繼續挑戰第 %1$d 關</string>
+    <string name="campaign_cleared_progress">已通關 %1$d / 100 關</string>
+    <string name="campaign_stars_progress">%1$d / %2$d ★</string>
+    <string name="campaign_level_title">%1$d×%1$d · 第 %2$d 關</string>
+    <string name="campaign_next_level">挑戰第 %1$d 關</string>
+    <string name="chapter_1_title">第一章 · 啟程經典 (1–20)</string>
+    <string name="chapter_2_title">第二章 · 單行順流 (21–40)</string>
+    <string name="chapter_3_title">第三章 · 傳送躍遷 (41–65)</string>
+    <string name="chapter_4_title">第四章 · 交錯迷宮 (66–85)</string>
+    <string name="chapter_5_title">第五章 · 心眼盲解 (86–100)</string>
+    <string name="chapter_chip_1">1–20</string>
+    <string name="chapter_chip_2">21–40</string>
+    <string name="chapter_chip_3">41–65</string>
+    <string name="chapter_chip_4">66–85</string>
+    <string name="chapter_chip_5">86–100</string>
+    <string name="play_stranded_warning">偵測到孤立死角格，建議往回拖曳重新繞行</string>
+    <string name="settings_dead_end_assist">孤立死角即時提醒</string>
+    <string name="guide_slide_core_title">一筆連通所有數字</string>
+    <string name="guide_slide_arrows_title">單行箭頭機關</string>
+    <string name="guide_slide_portals_title">傳送門瞬移（A / B）</string>
+    <string name="guide_slide_blind_title">限時記憶盲解</string>
+    <string name="guide_prev">上一頁</string>
+    <string name="guide_next">下一頁</string>
+
+    <!-- Daily Hub -->
+    <string name="daily_title">每日軌跡挑戰</string>
+    <string name="daily_subtitle">4 關階梯賽 · 從 5×5 熱身直攻 8×8</string>
+    <string name="daily_streak_label">天連勝</string>
+    <string name="daily_shield_count">護盾 %1$d 張</string>
+    <string name="daily_today_progress">已完成 %1$d / 4 關</string>
+    <string name="daily_full_crown">今日全破金冠</string>
+    <string name="daily_backfill_badge">歷史補玩</string>
+    <string name="daily_play_stage">開始</string>
+    <string name="daily_replay_stage">重玩</string>
+    <string name="daily_continue_cta">繼續今日階梯挑戰</string>
+    <string name="daily_share_cta">分享今日戰績卡</string>
+    <string name="daily_archive_title">近 14 日挑戰紀錄</string>
+    <string name="daily_shield_saved_banner">昨日未登入，已自動消耗 1 張護盾保住連勝！</string>
+
+    <!-- Stage names -->
+    <string name="stage_warmup">熱身軌</string>
+    <string name="stage_flow">順流軌</string>
+    <string name="stage_warp">躍遷軌</string>
+    <string name="stage_master">大師軌</string>
+
+    <!-- Mechanic chips -->
+    <string name="mech_classic">經典牆壁</string>
+    <string name="mech_arrows">單行箭頭</string>
+    <string name="mech_portals">傳送門</string>
+    <string name="mech_blind">限時盲解</string>
+
+    <!-- Practice Screen -->
+    <string name="practice_title">階梯解鎖練習</string>
+    <string name="practice_subtitle">通關低階盤面，一路解鎖至 8×8 大師局</string>
+    <string name="practice_mechanics_header">自訂新機關</string>
+    <string name="practice_start_board">開啟 %1$d×%1$d 練習局</string>
+    <string name="practice_locked_hint">再完成 %1$d 局 %2$d×%2$d 即可解鎖</string>
+    <string name="practice_unlocked_badge">已解鎖</string>
+    <string name="practice_solved_count">已通關 %1$d 局</string>
+    <string name="practice_best_time">最佳 %1$s</string>
+    <string name="practice_no_best">尚無紀錄</string>
+
+    <!-- Ladder Screen -->
+    <string name="ladder_title">連勝天梯</string>
+    <string name="ladder_lp_format">%1$d LP</string>
+    <string name="ladder_next_rank">距離「%2$s」還差 %1$d LP</string>
+    <string name="ladder_max_rank">已達最高傳奇段位</string>
+    <string name="ladder_stats_header">生涯戰績</string>
+    <string name="ladder_stat_solved">總通關</string>
+    <string name="ladder_stat_best_streak">最長連勝</string>
+    <string name="ladder_stat_perfect">無提示完美</string>
+    <string name="ladder_themes_header">盤面主題收藏</string>
+    <string name="ladder_ranks_header">天梯段位一覽</string>
+    <string name="ladder_theme_locked">達「%1$s」解鎖</string>
+    <string name="ladder_theme_active">使用中</string>
+    <string name="ladder_theme_apply">套用</string>
+
+    <!-- Ranks -->
+    <string name="rank_bronze">銅軌學徒</string>
+    <string name="rank_silver">銀線行者</string>
+    <string name="rank_jade">翡翠迷宮師</string>
+    <string name="rank_amber">琥珀導航者</string>
+    <string name="rank_celestial">星穹軌跡大師</string>
+    <string name="rank_legend">無盡傳奇</string>
+
+    <!-- Board Theme Names -->
+    <string name="board_theme_default">溫潤陶翠</string>
+    <string name="board_theme_blueprint">靛藍藍曬</string>
+    <string name="board_theme_terracotta">赤陶暮砂</string>
+    <string name="board_theme_aurora">極光霓虹</string>
+
+    <!-- Play Screen -->
+    <string name="play_back">返回</string>
+    <string name="play_help">規則說明</string>
+    <string name="play_undo">撤銷</string>
+    <string name="play_clear">清除</string>
+    <string name="play_hint">提示</string>
+    <string name="play_peek">閃視 (%1$d)</string>
+    <string name="play_new_board">換題</string>
+    <string name="play_cells_progress">%1$d/%2$d 格</string>
+    <string name="play_blind_preview_banner">記憶數字位置 · 倒數 %1$d 秒</string>
+    <string name="play_blind_start_now">我記住了</string>
+    <string name="play_blind_active_banner">限時盲解中 · 未踩數字已遮罩</string>
+    <string name="play_blind_peeking_banner">閃視偷看中…</string>
+    <string name="play_tip_default">從 1 開始一筆滑過所有空格，依序連接數字並避開牆壁</string>
+
+    <!-- Rejection cues -->
+    <string name="reject_wall">前方有牆壁阻擋</string>
+    <string name="reject_wrong_order">下一個數字必須是 %1$d</string>
+    <string name="reject_final_early">需先填滿其餘空格，最後再連接終點 %1$d</string>
+    <string name="reject_arrow_exit">必須順著單行箭頭方向離開</string>
+    <string name="reject_arrow_reverse">不可逆向進入單行箭頭格</string>
+
+    <!-- Win Sheet -->
+    <string name="win_title">軌跡完成！</string>
+    <string name="win_crown_title">今日四關全破！獲得金冠</string>
+    <string name="win_time_label">耗時</string>
+    <string name="win_lp_gained">+%1$d LP</string>
+    <string name="win_streak_gained">連勝 %1$d 天</string>
+    <string name="win_pure_memory">零閃視心眼加成</string>
+    <string name="win_no_hint">無提示完美</string>
+    <string name="win_next_stage">挑戰下一關 (%1$d×%1$d)</string>
+    <string name="win_play_again">再來一局</string>
+    <string name="win_share">分享戰績</string>
+    <string name="win_see_board">檢視盤面</string>
+    <string name="win_done">回到主頁</string>
+
+    <!-- Rules / Tutorial Dialog -->
+    <string name="rules_title">玩法與新機關說明</string>
+    <string name="rules_core_body">從數字 1 出發，畫出單一不間斷的上下左右路徑，依序經過所有數字檢查點、填滿每一格並收尾於最大數字。往回滑或點擊路徑上任一格可快速回退重畫。</string>
+    <string name="rules_arrows_body">單行箭頭：離開箭頭格時，必須朝箭頭所指方向前進，且不可逆向駛入。</string>
+    <string name="rules_portals_body">傳送門（A / B）：踏入任一傳送門格，路徑將立刻瞬移至對應字母的另一端出口繼續延伸。</string>
+    <string name="rules_blind_body">限時盲解：先利用倒數預覽記住數字位置，倒數結束後未經過的數字將覆上霜霧遮罩；需要時可點擊「閃視」短暫偷看 1.5 秒。</string>
+    <string name="rules_got_it">我知道了</string>
+
+    <!-- Settings -->
+    <string name="settings_title">設定</string>
+    <string name="settings_appearance">外觀主題</string>
+    <string name="settings_theme_system">跟隨系統</string>
+    <string name="settings_theme_light">溫潤陶紙</string>
+    <string name="settings_theme_dark">深淵墨翠</string>
+    <string name="settings_language">語言 / Language</string>
+    <string name="settings_lang_system">跟隨系統</string>
+    <string name="settings_lang_zh">繁體中文</string>
+    <string name="settings_lang_en">English</string>
+    <string name="settings_feedback">互動回饋</string>
+    <string name="settings_haptics">觸覺震動</string>
+    <string name="settings_sound">木琴合成音效</string>
+    <string name="settings_data">本機資料</string>
+    <string name="settings_reset_progress">重置所有進度</string>
+    <string name="settings_reset_confirm_title">確定重置所有紀錄？</string>
+    <string name="settings_reset_confirm_body">這將清除本機的連勝天數、天梯段位、每日紀錄與最佳時間，且無法復原。</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_confirm">確定</string>
+    <string name="error_load_failed">盤面載入失敗，請點擊重試。</string>
+    <string name="action_retry">重試</string>
+</resources>

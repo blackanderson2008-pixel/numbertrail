@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Line &amp; Order</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_daily">Daily</string>
+    <string name="nav_campaign">Levels</string>
+    <string name="nav_practice">Practice</string>
+    <string name="nav_ladder">Ladder</string>
+
+    <!-- Campaign Map -->
+    <string name="campaign_title">Campaign Map</string>
+    <string name="campaign_subtitle">4 board sizes · 100 levels each</string>
+    <string name="campaign_continue_cta">Play Level %1$d</string>
+    <string name="campaign_cleared_progress">%1$d / 100 Cleared</string>
+    <string name="campaign_stars_progress">%1$d / %2$d ★</string>
+    <string name="campaign_level_title">%1$d×%1$d · Level %2$d</string>
+    <string name="campaign_next_level">Next Level (Lv.%1$d)</string>
+    <string name="chapter_1_title">Ch.1 · First Trails (1–20)</string>
+    <string name="chapter_2_title">Ch.2 · One-Way Flow (21–40)</string>
+    <string name="chapter_3_title">Ch.3 · Portal Warp (41–65)</string>
+    <string name="chapter_4_title">Ch.4 · Labyrinth Combo (66–85)</string>
+    <string name="chapter_5_title">Ch.5 · Blind Mastery (86–100)</string>
+    <string name="chapter_chip_1">1–20</string>
+    <string name="chapter_chip_2">21–40</string>
+    <string name="chapter_chip_3">41–65</string>
+    <string name="chapter_chip_4">66–85</string>
+    <string name="chapter_chip_5">86–100</string>
+    <string name="play_stranded_warning">Stranded cell detected — backtrack to avoid dead end</string>
+    <string name="settings_dead_end_assist">Dead-End Cell Warning</string>
+    <string name="guide_slide_core_title">Continuous Number Trail</string>
+    <string name="guide_slide_arrows_title">One-Way Arrows</string>
+    <string name="guide_slide_portals_title">Portal Warp (A / B)</string>
+    <string name="guide_slide_blind_title">Timed Blind Solve</string>
+    <string name="guide_prev">Prev</string>
+    <string name="guide_next">Next</string>
+
+    <!-- Daily Hub -->
+    <string name="daily_title">Daily Trail</string>
+    <string name="daily_subtitle">4 escalating boards · 5×5 to 8×8</string>
+    <string name="daily_streak_label">Day Streak</string>
+    <string name="daily_shield_count">Shields: %1$d</string>
+    <string name="daily_today_progress">%1$d / 4 Cleared</string>
+    <string name="daily_full_crown">Daily Crown Earned</string>
+    <string name="daily_backfill_badge">Archive</string>
+    <string name="daily_play_stage">Play</string>
+    <string name="daily_replay_stage">Replay</string>
+    <string name="daily_continue_cta">Continue Today\'s Gauntlet</string>
+    <string name="daily_share_cta">Share Today\'s Card</string>
+    <string name="daily_archive_title">Recent 14 Days</string>
+    <string name="daily_shield_saved_banner">A Streak Shield protected your streak yesterday!</string>
+
+    <!-- Stage names -->
+    <string name="stage_warmup">Warm-up</string>
+    <string name="stage_flow">Flow</string>
+    <string name="stage_warp">Warp</string>
+    <string name="stage_master">Master</string>
+
+    <!-- Mechanic chips -->
+    <string name="mech_classic">Classic Walls</string>
+    <string name="mech_arrows">One-Way Arrows</string>
+    <string name="mech_portals">Portals</string>
+    <string name="mech_blind">Timed Blind</string>
+
+    <!-- Practice Screen -->
+    <string name="practice_title">Unlock Ladder</string>
+    <string name="practice_subtitle">Master smaller grids to unlock bigger boards</string>
+    <string name="practice_mechanics_header">Customize Mechanics</string>
+    <string name="practice_start_board">Start %1$d×%1$d Trail</string>
+    <string name="practice_locked_hint">Clear %1$d more %2$d×%2$d boards to unlock</string>
+    <string name="practice_unlocked_badge">Unlocked</string>
+    <string name="practice_solved_count">%1$d cleared</string>
+    <string name="practice_best_time">Best %1$s</string>
+    <string name="practice_no_best">No record</string>
+
+    <!-- Ladder Screen -->
+    <string name="ladder_title">Streak Ladder</string>
+    <string name="ladder_lp_format">%1$d LP</string>
+    <string name="ladder_next_rank">%1$d LP to %2$s</string>
+    <string name="ladder_max_rank">Top Rank Reached</string>
+    <string name="ladder_stats_header">Career Stats</string>
+    <string name="ladder_stat_solved">Solved</string>
+    <string name="ladder_stat_best_streak">Best Streak</string>
+    <string name="ladder_stat_perfect">Perfect</string>
+    <string name="ladder_themes_header">Board Themes</string>
+    <string name="ladder_ranks_header">Ladder Tiers</string>
+    <string name="ladder_theme_locked">Unlock at %1$s</string>
+    <string name="ladder_theme_active">Active</string>
+    <string name="ladder_theme_apply">Apply</string>
+
+    <!-- Ranks -->
+    <string name="rank_bronze">Bronze Apprentice</string>
+    <string name="rank_silver">Silver Walker</string>
+    <string name="rank_jade">Jade Architect</string>
+    <string name="rank_amber">Amber Navigator</string>
+    <string name="rank_celestial">Celestial Master</string>
+    <string name="rank_legend">Endless Legend</string>
+
+    <!-- Board Theme Names -->
+    <string name="board_theme_default">Jade Ceramic</string>
+    <string name="board_theme_blueprint">Blueprint</string>
+    <string name="board_theme_terracotta">Terracotta</string>
+    <string name="board_theme_aurora">Aurora</string>
+
+    <!-- Play Screen -->
+    <string name="play_back">Back</string>
+    <string name="play_help">Rules</string>
+    <string name="play_undo">Undo</string>
+    <string name="play_clear">Clear</string>
+    <string name="play_hint">Hint</string>
+    <string name="play_peek">Peek (%1$d)</string>
+    <string name="play_new_board">New</string>
+    <string name="play_cells_progress">%1$d/%2$d cells</string>
+    <string name="play_blind_preview_banner">Memorize checkpoints · %1$ds</string>
+    <string name="play_blind_start_now">Start Now</string>
+    <string name="play_blind_active_banner">Blind Mode · Numbers hidden</string>
+    <string name="play_blind_peeking_banner">Peeking…</string>
+    <string name="play_tip_default">Drag from 1 through every cell in order without crossing walls</string>
+
+    <!-- Rejection cues -->
+    <string name="reject_wall">Blocked by a wall</string>
+    <string name="reject_wrong_order">Next checkpoint must be %1$d</string>
+    <string name="reject_final_early">Fill every other cell before ending on %1$d</string>
+    <string name="reject_arrow_exit">Follow the one-way arrow direction</string>
+    <string name="reject_arrow_reverse">Cannot enter a one-way arrow backwards</string>
+
+    <!-- Win Sheet -->
+    <string name="win_title">Trail Complete!</string>
+    <string name="win_crown_title">Daily Gauntlet Crowned!</string>
+    <string name="win_time_label">Time</string>
+    <string name="win_lp_gained">+%1$d LP</string>
+    <string name="win_streak_gained">Streak %1$d Days</string>
+    <string name="win_pure_memory">Pure Memory Bonus</string>
+    <string name="win_no_hint">No-Hint Bonus</string>
+    <string name="win_next_stage">Next Stage (%1$d×%1$d)</string>
+    <string name="win_play_again">New Board</string>
+    <string name="win_share">Share Result</string>
+    <string name="win_see_board">See Board</string>
+    <string name="win_done">Back to Hub</string>
+
+    <!-- Rules / Tutorial Dialog -->
+    <string name="rules_title">How to Play</string>
+    <string name="rules_core_body">Draw one unbroken orthogonal line starting at 1, visiting all numbers in ascending order, covering every cell on the board, and ending on the highest number. Drag back along the line to backtrack.</string>
+    <string name="rules_arrows_body">One-Way Arrow: When leaving an arrow cell, you must exit in the direction the arrow points.</string>
+    <string name="rules_portals_body">Portals (A / B): Stepping onto one portal instantly warps your trail to its matching partner across the grid.</string>
+    <string name="rules_blind_body">Timed Blind: Memorize checkpoint positions during the preview countdown. Unvisited numbers turn frosted once solving begins; use Peek if needed.</string>
+    <string name="rules_got_it">Got it</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Warm Paper</string>
+    <string name="settings_theme_dark">Obsidian</string>
+    <string name="settings_language">Language / 語言</string>
+    <string name="settings_lang_system">System</string>
+    <string name="settings_lang_zh">繁體中文</string>
+    <string name="settings_lang_en">English</string>
+    <string name="settings_feedback">Feedback</string>
+    <string name="settings_haptics">Haptic Feedback</string>
+    <string name="settings_sound">Synthesized Sound</string>
+    <string name="settings_data">Data</string>
+    <string name="settings_reset_progress">Reset Progress</string>
+    <string name="settings_reset_confirm_title">Reset all progress?</string>
+    <string name="settings_reset_confirm_body">This will clear your streak, ladder LP, and daily history on this device.</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_confirm">Confirm</string>
+    <string name="error_load_failed">Could not prepare puzzle. Tap to retry.</string>
+    <string name="action_retry">Retry</string>
+</resources>
