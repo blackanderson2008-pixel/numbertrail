@@ -142,6 +142,7 @@ fun PlayScreen(
         onNewBoard = viewModel::onNewPracticeBoard,
         onNextDailyStage = viewModel::onNextDailyStage,
         onNextCampaignLevel = viewModel::onNextCampaignLevel,
+        onReplayCampaignLevel = viewModel::onReplayCampaignLevel,
         onRetry = { viewModel.loadPuzzle() },
         onToggleRules = viewModel::onToggleRulesDialog,
         onDismissWinSheet = viewModel::onDismissWinSheet,
@@ -175,6 +176,7 @@ fun PlayContent(
     onNewBoard: () -> Unit,
     onNextDailyStage: () -> Unit,
     onNextCampaignLevel: () -> Unit,
+    onReplayCampaignLevel: () -> Unit,
     onRetry: () -> Unit,
     onToggleRules: (Boolean) -> Unit,
     onDismissWinSheet: () -> Unit,
@@ -225,16 +227,38 @@ fun PlayContent(
                     )
                 },
                 actions = {
+                    val parSec = uiState.campaignParSeconds
                     Surface(
                         shape = RoundedCornerShape(12.dp),
                         color = MaterialTheme.colorScheme.surfaceVariant
                     ) {
-                        Text(
-                            text = formatDuration(uiState.elapsedSeconds),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                        )
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            if (parSec != null) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Star,
+                                    contentDescription = null,
+                                    tint = if (uiState.isStillOnTrackForThreeStars) {
+                                        CrownGold
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+                                    },
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                            Text(
+                                text = if (parSec != null) {
+                                    "${formatDuration(uiState.elapsedSeconds)} / ${formatDuration(parSec)}"
+                                } else {
+                                    formatDuration(uiState.elapsedSeconds)
+                                },
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                     IconButton(onClick = { onToggleRules(true) }) {
                         Icon(
@@ -569,6 +593,7 @@ fun PlayContent(
                 uiState = uiState,
                 onNextStage = onNextDailyStage,
                 onNextCampaignLevel = onNextCampaignLevel,
+                onReplayCampaignLevel = onReplayCampaignLevel,
                 onNewBoard = onNewBoard,
                 onShare = onShare,
                 onSeeBoard = onDismissWinSheet,
@@ -621,6 +646,7 @@ private fun WinBottomSheetContent(
     uiState: PlayUiState,
     onNextStage: () -> Unit,
     onNextCampaignLevel: () -> Unit,
+    onReplayCampaignLevel: () -> Unit,
     onNewBoard: () -> Unit,
     onShare: () -> Unit,
     onSeeBoard: () -> Unit,
@@ -720,6 +746,35 @@ private fun WinBottomSheetContent(
             }
         }
 
+        // Explain why 3 stars wasn't reached in Campaign mode
+        if (uiState.args.mode == PlayMode.CAMPAIGN && campaignStars in 1..2) {
+            val parSec = uiState.campaignParSeconds
+            val reasons = buildList {
+                if (trail.hintsUsed > 0) add(stringResource(R.string.campaign_3_star_reason_hints))
+                if (trail.spec.isBlindMode && trail.peeksUsed > 0) {
+                    add(stringResource(R.string.campaign_3_star_reason_peeks))
+                }
+                if (parSec != null && uiState.elapsedSeconds > parSec) {
+                    add(stringResource(R.string.campaign_3_star_reason_time, formatDuration(parSec)))
+                }
+            }
+            if (reasons.isNotEmpty()) {
+                Spacer(Modifier.height(10.dp))
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = MaterialTheme.colorScheme.tertiaryContainer
+                ) {
+                    Text(
+                        text = "${stringResource(R.string.campaign_3_star_missed_prefix)} ${reasons.joinToString(" · ")}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onTertiaryContainer,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                    )
+                }
+            }
+        }
+
         Spacer(Modifier.height(20.dp))
 
         when {
@@ -737,17 +792,49 @@ private fun WinBottomSheetContent(
                     Text(stringResource(R.string.win_next_stage, nextSize))
                 }
             }
-            uiState.args.mode == PlayMode.CAMPAIGN && uiState.args.campaignLevel < CampaignFactory.LEVELS_PER_SIZE -> {
-                Button(
-                    onClick = onNextCampaignLevel,
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp)
-                ) {
-                    Icon(Icons.Rounded.PlayArrow, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.campaign_next_level, uiState.args.campaignLevel + 1))
+            uiState.args.mode == PlayMode.CAMPAIGN -> {
+                if (campaignStars in 1..2) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        FilledTonalButton(
+                            onClick = onReplayCampaignLevel,
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(52.dp)
+                        ) {
+                            Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(stringResource(R.string.campaign_replay_for_3_stars), maxLines = 1)
+                        }
+                        if (uiState.args.campaignLevel < CampaignFactory.LEVELS_PER_SIZE) {
+                            Button(
+                                onClick = onNextCampaignLevel,
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(52.dp)
+                            ) {
+                                Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text(stringResource(R.string.campaign_next_level, uiState.args.campaignLevel + 1), maxLines = 1)
+                            }
+                        }
+                    }
+                } else if (uiState.args.campaignLevel < CampaignFactory.LEVELS_PER_SIZE) {
+                    Button(
+                        onClick = onNextCampaignLevel,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp)
+                    ) {
+                        Icon(Icons.Rounded.PlayArrow, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.campaign_next_level, uiState.args.campaignLevel + 1))
+                    }
                 }
             }
             uiState.args.mode == PlayMode.PRACTICE -> {

@@ -26,7 +26,7 @@ One continuous path, every tile filled! Daily 5×5–8×8 trail puzzles & warps.
 • 每日軌跡挑戰（Daily Gauntlet）：每天提供 4 關遞進階梯賽，從 5×5 熱身軌一路挑戰至 8×8 大師軌，完成即延續連勝紀錄，全破 4 關贏得每日金冠與戰績分享卡！另附近 14 日歷史補玩紀錄。
 • 400 關主線關卡地圖：5×5、6×6、7×7、8×8 四種尺寸皆開放 1～100 關，分五大主題章節循序導入新機關，支援三星評等與快速章節跳轉，隨心挑選最愛的棋盤尺寸。
 • 自由練習模式：自訂棋盤大小與機關開關，隨時生成全新保證可解的無限盤面。
-• 連勝天梯與護盾系統：累積天梯積分（LP）從「銅軌學徒」一路晉升至「無盡傳奇」，解鎖專屬盤面配色（溫潤陶翠、靛藍藍曬、赤陶暮砂、極光霓虹）；每 7 天連勝還贈送「連勝護盾」，忘記打卡自動保護不斷線！
+• 連勝天梯系統：累積天梯積分（LP）從「銅軌學徒」一路晉升至「無盡傳奇」，解鎖專屬盤面配色（溫潤陶翠、靛藍藍曬、赤陶暮砂、極光霓虹）與最高連勝榮耀紀錄！
 
 【三大原創進階機關，打破傳統解謎框架】
 • 單行箭頭：離開箭頭格時必須順著指向前進，且不可逆向駛入，瞬間收束路徑推理。
@@ -52,7 +52,7 @@ Simple to grasp in seconds—deeply rewarding to master.
 • Daily Gauntlet: Four escalating boards every day—warm up on 5×5, flow through 6×6, warp across 7×7, and conquer 8×8 Master. Keep your streak alive, earn the Daily Crown, share spoiler-free result cards, and revisit the last 14 days anytime.
 • 400-Level Campaign Map: Choose your favorite board size (5×5, 6×6, 7×7, or 8×8)—each features 100 deterministic levels across 5 themed chapters with 3-star ratings.
 • Custom Practice: Mix and match board sizes and mechanics for endless guaranteed-solvable puzzles.
-• Streak Ladder & Shields: Climb 6 ranks from Bronze Apprentice to Endless Legend, unlock curated board palettes (Jade Ceramic, Blueprint, Terracotta, Aurora), and earn Streak Shields every 7 days to protect your streak if you miss a day.
+• Streak Ladder: Climb 6 ranks from Bronze Apprentice to Endless Legend and unlock curated board palettes (Jade Ceramic, Blueprint, Terracotta, Aurora).
 
 【THREE SIGNATURE MECHANICS】
 • One-Way Arrows: Must exit in the arrow's direction and cannot be entered backwards.

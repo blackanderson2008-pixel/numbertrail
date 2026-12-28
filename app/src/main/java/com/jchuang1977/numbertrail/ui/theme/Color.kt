@@ -57,7 +57,6 @@ val DarkOnErrorContainer = Color(0xFFFEE2E2)
 val StreakFlameStart = Color(0xFFEA580C)
 val StreakFlameEnd = Color(0xFFF59E0B)
 val CrownGold = Color(0xFFEAB308)
-val ShieldBlue = Color(0xFF0284C7)
 
 @Immutable
 data class BoardPalette(

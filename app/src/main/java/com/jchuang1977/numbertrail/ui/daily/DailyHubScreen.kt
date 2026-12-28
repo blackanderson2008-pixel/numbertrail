@@ -27,7 +27,6 @@ import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -62,7 +61,6 @@ import com.jchuang1977.numbertrail.ui.common.formatDuration
 import com.jchuang1977.numbertrail.ui.common.shareText
 import com.jchuang1977.numbertrail.ui.common.titleRes
 import com.jchuang1977.numbertrail.ui.theme.CrownGold
-import com.jchuang1977.numbertrail.ui.theme.ShieldBlue
 import com.jchuang1977.numbertrail.ui.theme.StreakFlameEnd
 import com.jchuang1977.numbertrail.ui.theme.StreakFlameStart
 import java.time.LocalDate
@@ -72,9 +70,7 @@ import java.time.format.DateTimeFormatter
 fun DailyHubScreen(
     progress: UserProgress,
     selectedDate: LocalDate,
-    shieldSavedBanner: Boolean,
     onSelectDate: (LocalDate) -> Unit,
-    onDismissShieldBanner: () -> Unit,
     onPlayStage: (LocalDate, Int) -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier
@@ -114,40 +110,6 @@ fun DailyHubScreen(
                         imageVector = Icons.Rounded.Settings,
                         contentDescription = stringResource(R.string.settings_title)
                     )
-                }
-            }
-        }
-
-        // Optional Shield Saved Notification
-        if (shieldSavedBanner) {
-            item(key = "shield_banner") {
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.secondaryContainer
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(
-                            modifier = Modifier.weight(1f),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(Icons.Rounded.Shield, contentDescription = null, tint = ShieldBlue)
-                            Text(
-                                text = stringResource(R.string.daily_shield_saved_banner),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer
-                            )
-                        }
-                        TextButton(onClick = onDismissShieldBanner) {
-                            Text(stringResource(R.string.rules_got_it))
-                        }
-                    }
                 }
             }
         }
@@ -317,7 +279,7 @@ private fun StreakHeroCard(
                     }
                 }
 
-                // Shield count pill
+                // Best streak pill
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     color = MaterialTheme.colorScheme.secondaryContainer
@@ -328,13 +290,13 @@ private fun StreakHeroCard(
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Shield,
+                            imageVector = Icons.Rounded.EmojiEvents,
                             contentDescription = null,
-                            tint = ShieldBlue,
+                            tint = CrownGold,
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = stringResource(R.string.daily_shield_count, progress.streakShields),
+                            text = stringResource(R.string.daily_best_streak_pill, progress.bestStreak),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSecondaryContainer
                         )

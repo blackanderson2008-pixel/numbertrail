@@ -38,31 +38,21 @@ class AppViewModel(
     private val _selectedDailyDate = MutableStateFlow(LocalDate.now())
     val selectedDailyDate: StateFlow<LocalDate> = _selectedDailyDate.asStateFlow()
 
-    private val _shieldSavedBanner = MutableStateFlow(false)
-    val shieldSavedBanner: StateFlow<Boolean> = _shieldSavedBanner.asStateFlow()
-
     init {
         viewModelScope.launch {
             val current = store.progressFlow.first()
-            val (reconciled, consumed) = StreakLadderCalculator.reconcileStreakOnLaunch(
+            val reconciled = StreakLadderCalculator.reconcileStreakOnLaunch(
                 progress = current,
                 today = LocalDate.now()
             )
             if (reconciled != current) {
                 store.updateProgress { reconciled }
             }
-            if (consumed) {
-                _shieldSavedBanner.value = true
-            }
         }
     }
 
     fun selectDailyDate(date: LocalDate) {
         _selectedDailyDate.value = date
-    }
-
-    fun dismissShieldBanner() {
-        _shieldSavedBanner.value = false
     }
 
     fun setThemeMode(mode: ThemeMode) {

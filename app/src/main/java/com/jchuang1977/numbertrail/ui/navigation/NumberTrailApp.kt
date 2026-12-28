@@ -73,7 +73,6 @@ fun NumberTrailApp(container: AppContainer) {
     val progress by appViewModel.progress.collectAsStateWithLifecycle()
     val settings by appViewModel.settings.collectAsStateWithLifecycle()
     val selectedDailyDate by appViewModel.selectedDailyDate.collectAsStateWithLifecycle()
-    val shieldSavedBanner by appViewModel.shieldSavedBanner.collectAsStateWithLifecycle()
 
     NumberTrailTheme(
         themeMode = settings.themeMode,
@@ -157,9 +156,7 @@ fun NumberTrailApp(container: AppContainer) {
                     DailyHubScreen(
                         progress = progress,
                         selectedDate = selectedDailyDate,
-                        shieldSavedBanner = shieldSavedBanner,
                         onSelectDate = appViewModel::selectDailyDate,
-                        onDismissShieldBanner = appViewModel::dismissShieldBanner,
                         onPlayStage = { date, stageIndex ->
                             navController.navigate(
                                 PlayRoute(

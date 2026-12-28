@@ -71,6 +71,7 @@ data class PlayUiState(
     val args: PlayLaunchArgs = PlayLaunchArgs(PlayMode.DAILY),
     val trailState: TrailState? = null,
     val elapsedSeconds: Int = 0,
+    val campaignParSeconds: Int? = null,
     val blindPreviewRemaining: Int = 0,
     val isPeeking: Boolean = false,
     val shakeTrigger: Int = 0,
@@ -92,6 +93,14 @@ data class PlayUiState(
             val state = trailState ?: return 0
             val max = state.spec.blindConfig?.maxPeeks ?: 0
             return (max - state.peeksUsed).coerceAtLeast(0)
+        }
+
+    val isStillOnTrackForThreeStars: Boolean
+        get() {
+            val par = campaignParSeconds ?: return false
+            val state = trailState ?: return false
+            val blindClean = !state.spec.isBlindMode || state.peeksUsed == 0
+            return state.hintsUsed == 0 && blindClean && elapsedSeconds <= par
         }
 }
 
@@ -200,11 +209,16 @@ class PlayViewModel(
                     "blind".takeIf { spec.isBlindMode && "blind" !in seenTutorials }
                 ).firstOrNull()
 
+                val parSeconds = if (args.mode == PlayMode.CAMPAIGN) {
+                    CampaignFactory.metaFor(args.gridSize, args.campaignLevel).parSeconds
+                } else null
+
                 _uiState.update {
                     it.copy(
                         isLoading = false,
                         trailState = trail,
                         elapsedSeconds = initialElapsed,
+                        campaignParSeconds = parSeconds,
                         blindPreviewRemaining = if (startPhase == GamePhase.PREVIEW) {
                             spec.blindConfig?.previewSeconds ?: 0
                         } else 0,
@@ -320,6 +334,14 @@ class PlayViewModel(
         val args = _uiState.value.args
         if (args.mode == PlayMode.CAMPAIGN && args.campaignLevel < CampaignFactory.LEVELS_PER_SIZE) {
             loadPuzzle(args.copy(campaignLevel = args.campaignLevel + 1), allowRestore = true)
+        }
+    }
+
+    fun onReplayCampaignLevel() {
+        val args = _uiState.value.args
+        if (args.mode == PlayMode.CAMPAIGN) {
+            viewModelScope.launch { store.saveGameSnapshot(null) }
+            loadPuzzle(args, allowRestore = false)
         }
     }
 

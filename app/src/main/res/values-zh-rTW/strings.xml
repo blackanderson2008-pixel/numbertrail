@@ -16,6 +16,17 @@
     <string name="campaign_stars_progress">%1$d / %2$d ★</string>
     <string name="campaign_level_title">%1$d×%1$d · 第 %2$d 關</string>
     <string name="campaign_next_level">挑戰第 %1$d 關</string>
+    <string name="campaign_replay_for_3_stars">重玩拚 3★</string>
+    <string name="campaign_3_star_target">3★ ≤ %1$s</string>
+    <string name="campaign_3_star_missed_prefix">達 3★ 條件：</string>
+    <string name="campaign_3_star_reason_hints">0 次提示</string>
+    <string name="campaign_3_star_reason_peeks">0 次閃視</string>
+    <string name="campaign_3_star_reason_time">%1$s 內通關</string>
+    <string name="campaign_filter_under_3_stars">待拚 3★ (%1$d)</string>
+    <string name="campaign_jump_under_3_stars">拚 3★ · 第 %1$d 關</string>
+    <string name="campaign_under_3_stars_empty">此尺寸已通關的關卡全都拿到 3★ 了！</string>
+    <string name="campaign_chapter_need_3_stars">待補 %1$d 關</string>
+    <string name="campaign_chapter_all_3_stars">全滿星</string>
     <string name="chapter_1_title">第一章 · 啟程經典 (1–20)</string>
     <string name="chapter_2_title">第二章 · 單行順流 (21–40)</string>
     <string name="chapter_3_title">第三章 · 傳送躍遷 (41–65)</string>
@@ -39,7 +50,7 @@
     <string name="daily_title">每日軌跡挑戰</string>
     <string name="daily_subtitle">4 關階梯賽 · 從 5×5 熱身直攻 8×8</string>
     <string name="daily_streak_label">天連勝</string>
-    <string name="daily_shield_count">護盾 %1$d 張</string>
+    <string name="daily_best_streak_pill">最高 %1$d 天</string>
     <string name="daily_today_progress">已完成 %1$d / 4 關</string>
     <string name="daily_full_crown">今日全破金冠</string>
     <string name="daily_backfill_badge">歷史補玩</string>
@@ -48,7 +59,6 @@
     <string name="daily_continue_cta">繼續今日階梯挑戰</string>
     <string name="daily_share_cta">分享今日戰績卡</string>
     <string name="daily_archive_title">近 14 日挑戰紀錄</string>
-    <string name="daily_shield_saved_banner">昨日未登入，已自動消耗 1 張護盾保住連勝！</string>
 
     <!-- Stage names -->
     <string name="stage_warmup">熱身軌</string>

@@ -12,8 +12,6 @@ import java.time.temporal.ChronoUnit
 data class CompletionReward(
     val lpEarned: Int,
     val streakIncreased: Boolean,
-    val shieldConsumed: Boolean,
-    val shieldAwarded: Boolean,
     val unlockedFullCrown: Boolean,
     val campaignStars: Int = 0,
     val updatedProgress: UserProgress
@@ -22,29 +20,15 @@ data class CompletionReward(
 object StreakLadderCalculator {
 
     /**
-     * Checks streak continuity on app launch (consumes 1 shield if user missed exactly 1 day;
-     * resets streak to 0 if gap > 2 days or no shield left).
+     * Checks streak continuity on app launch: keeps streak when gap <= 1 day,
+     * otherwise resets currentStreak to 0.
      */
-    fun reconcileStreakOnLaunch(progress: UserProgress, today: LocalDate): Pair<UserProgress, Boolean> {
-        val lastIso = progress.lastStreakDateIso ?: return progress to false
-        val lastDate = runCatching { LocalDate.parse(lastIso) }.getOrNull() ?: return progress to false
+    fun reconcileStreakOnLaunch(progress: UserProgress, today: LocalDate): UserProgress {
+        val lastIso = progress.lastStreakDateIso ?: return progress
+        val lastDate = runCatching { LocalDate.parse(lastIso) }.getOrNull() ?: return progress
         val gap = ChronoUnit.DAYS.between(lastDate, today)
 
-        return when {
-            gap <= 1L -> progress to false
-            gap == 2L && progress.streakShields > 0 && progress.currentStreak > 0 -> {
-                val yesterdayIso = today.minusDays(1).toString()
-                val updated = progress.copy(
-                    streakShields = (progress.streakShields - 1).coerceAtLeast(0),
-                    lastStreakDateIso = yesterdayIso,
-                    lastShieldConsumedDateIso = yesterdayIso
-                )
-                updated to true
-            }
-            else -> {
-                progress.copy(currentStreak = 0) to false
-            }
-        }
+        return if (gap <= 1L) progress else progress.copy(currentStreak = 0)
     }
 
     fun recordDailyStageWin(
@@ -58,7 +42,7 @@ object StreakLadderCalculator {
         peeksUsed: Int,
         isBlind: Boolean
     ): CompletionReward {
-        val (reconciled, shieldConsumed) = reconcileStreakOnLaunch(progress, today)
+        val reconciled = reconcileStreakOnLaunch(progress, today)
         val dateIso = challengeDate.toString()
         val isToday = challengeDate == today
 
@@ -101,20 +85,13 @@ object StreakLadderCalculator {
         var newStreak = reconciled.currentStreak
         var newBestStreak = reconciled.bestStreak
         var newLastDateIso = reconciled.lastStreakDateIso
-        var newShields = reconciled.streakShields
         var streakIncreased = false
-        var shieldAwarded = false
 
         if (isToday && reconciled.lastStreakDateIso != dateIso) {
             newStreak = reconciled.currentStreak + 1
             newBestStreak = maxOf(reconciled.bestStreak, newStreak)
             newLastDateIso = dateIso
             streakIncreased = true
-
-            if (newStreak % 7 == 0 && newShields < UserProgress.MAX_STREAK_SHIELDS) {
-                newShields++
-                shieldAwarded = true
-            }
         }
 
         val newSolvedBySize = reconciled.solvedBySize.toMutableMap()
@@ -132,7 +109,6 @@ object StreakLadderCalculator {
             currentStreak = newStreak,
             bestStreak = newBestStreak,
             lastStreakDateIso = newLastDateIso,
-            streakShields = newShields,
             ladderLp = reconciled.ladderLp + lpEarned,
             totalSolved = reconciled.totalSolved + if (alreadyClearedStage) 0 else 1,
             perfectSolved = reconciled.perfectSolved + if (!alreadyClearedStage && isPerfect) 1 else 0,
@@ -144,8 +120,6 @@ object StreakLadderCalculator {
         return CompletionReward(
             lpEarned = lpEarned,
             streakIncreased = streakIncreased,
-            shieldConsumed = shieldConsumed,
-            shieldAwarded = shieldAwarded,
             unlockedFullCrown = unlockedFullCrown,
             updatedProgress = updatedProgress
         )
@@ -188,8 +162,6 @@ object StreakLadderCalculator {
         return CompletionReward(
             lpEarned = lpEarned,
             streakIncreased = false,
-            shieldConsumed = false,
-            shieldAwarded = false,
             unlockedFullCrown = false,
             updatedProgress = updated
         )
@@ -258,8 +230,6 @@ object StreakLadderCalculator {
         return CompletionReward(
             lpEarned = lpEarned,
             streakIncreased = false,
-            shieldConsumed = false,
-            shieldAwarded = false,
             unlockedFullCrown = false,
             campaignStars = stars,
             updatedProgress = updated

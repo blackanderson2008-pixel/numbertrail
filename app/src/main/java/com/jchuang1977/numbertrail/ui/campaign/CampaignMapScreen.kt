@@ -24,12 +24,15 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.StarHalf
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -42,6 +45,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -53,6 +57,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.jchuang1977.numbertrail.R
 import com.jchuang1977.numbertrail.domain.campaign.CampaignChapter
@@ -94,6 +99,7 @@ fun CampaignMapScreen(
     modifier: Modifier = Modifier
 ) {
     var selectedSize by rememberSaveable { mutableIntStateOf(5) }
+    var filterOnlyUnder3Stars by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
 
@@ -101,6 +107,13 @@ fun CampaignMapScreen(
     val clearedCount = progress.campaignClearedCount(selectedSize)
     val earnedStars = progress.campaignStarsEarned(selectedSize)
     val totalStars = CampaignFactory.LEVELS_PER_SIZE * 3
+
+    val underThreeStarLevels = remember(progress, selectedSize) {
+        (1..CampaignFactory.LEVELS_PER_SIZE).filter { lv ->
+            val stars = progress.campaignRecord(selectedSize, lv)?.stars ?: 0
+            stars in 1..2
+        }
+    }
 
     // Build flat LazyColumn items with chapter headers and 5-node winding S-curve rows
     val chapterRows = remember {
@@ -117,10 +130,9 @@ fun CampaignMapScreen(
         }
     }
 
-    // Calculate lazy list indices for quick chapter jump
     val chapterStartIndices = remember(chapterRows) {
         val map = HashMap<CampaignChapter, Int>()
-        var cursor = 4 // header, size selector, summary card, chapter chips
+        var cursor = 4
         for (chapter in CampaignChapter.entries) {
             map[chapter] = cursor
             cursor += 1 + (chapterRows[chapter]?.size ?: 0)
@@ -170,7 +182,7 @@ fun CampaignMapScreen(
             }
         }
 
-        // 2: Selected Board Summary + Frontier Jump CTA
+        // 2: Selected Board Summary + Frontier CTA + Quick Under-3-Star Jump
         item(key = "summary_card") {
             Card(
                 shape = RoundedCornerShape(20.dp),
@@ -183,7 +195,7 @@ fun CampaignMapScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = "${selectedSize}×${selectedSize} · ${stringResource(R.string.campaign_cleared_progress, clearedCount)}",
                                 style = MaterialTheme.typography.titleMedium
@@ -205,15 +217,17 @@ fun CampaignMapScreen(
                             }
                         }
 
+                        Spacer(Modifier.width(8.dp))
+
                         Button(
                             onClick = { onPlayLevel(selectedSize, highestUnlocked) },
                             shape = RoundedCornerShape(14.dp),
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                             modifier = Modifier.height(48.dp)
                         ) {
                             Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text(stringResource(R.string.campaign_continue_cta, highestUnlocked))
+                            Text(stringResource(R.string.campaign_continue_cta, highestUnlocked), maxLines = 1)
                         }
                     }
 
@@ -227,85 +241,220 @@ fun CampaignMapScreen(
                         color = MaterialTheme.colorScheme.primary,
                         trackColor = MaterialTheme.colorScheme.surfaceVariant
                     )
-                }
-            }
-        }
 
-        // 3: Quick Chapter Jump Chips
-        item(key = "chapter_chips") {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(CampaignChapter.entries, key = { it.name }) { chapter ->
-                    val currentFrontierChapter = CampaignChapter.forLevel(highestUnlocked)
-                    FilterChip(
-                        selected = chapter == currentFrontierChapter,
-                        onClick = {
-                            val targetIdx = chapterStartIndices[chapter] ?: 0
-                            scope.launch { listState.animateScrollToItem(targetIdx) }
-                        },
-                        label = { Text(stringResource(chapter.chipRes())) }
-                    )
-                }
-            }
-        }
-
-        // 4+: Chapters + S-Winding Level Nodes
-        CampaignChapter.entries.forEach { chapter ->
-            val chapterLevels = chapter.startLevel..chapter.endLevel
-            val chapterStars = chapterLevels.sumOf { lv ->
-                progress.campaignRecord(selectedSize, lv)?.stars ?: 0
-            }
-            val chapterMaxStars = chapterLevels.count() * 3
-
-            item(key = "chapter_header_${selectedSize}_${chapter.name}") {
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 6.dp)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = stringResource(chapter.titleRes()),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (underThreeStarLevels.isNotEmpty()) {
+                        Spacer(Modifier.height(10.dp))
+                        val firstRetryLevel = underThreeStarLevels.first()
+                        FilledTonalButton(
+                            onClick = { onPlayLevel(selectedSize, firstRetryLevel) },
+                            shape = RoundedCornerShape(12.dp),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(44.dp)
+                        ) {
                             Icon(
-                                imageVector = Icons.Rounded.Star,
+                                imageVector = Icons.Rounded.Refresh,
                                 contentDescription = null,
-                                tint = CrownGold,
-                                modifier = Modifier.size(15.dp)
+                                modifier = Modifier.size(16.dp)
                             )
-                            Spacer(Modifier.width(3.dp))
-                            Text(
-                                text = "$chapterStars/$chapterMaxStars",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(stringResource(R.string.campaign_jump_under_3_stars, firstRetryLevel))
                         }
                     }
                 }
             }
+        }
 
-            val rows = chapterRows[chapter].orEmpty()
-            items(
-                items = rows,
-                key = { "row_${selectedSize}_${it.chapter.name}_${it.rowIndexInChapter}" }
-            ) { rowChunk ->
-                WindingLevelRow(
-                    levels = rowChunk.levels,
-                    gridSize = selectedSize,
-                    highestUnlocked = highestUnlocked,
-                    progress = progress,
-                    onPlayLevel = onPlayLevel
-                )
+        // 3: Quick Filter & Chapter Jump Chips
+        item(key = "chapter_chips") {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                item(key = "filter_under_3") {
+                    FilterChip(
+                        selected = filterOnlyUnder3Stars,
+                        onClick = { filterOnlyUnder3Stars = !filterOnlyUnder3Stars },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.StarHalf,
+                                contentDescription = null,
+                                tint = CrownGold,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        },
+                        label = {
+                            Text(stringResource(R.string.campaign_filter_under_3_stars, underThreeStarLevels.size))
+                        }
+                    )
+                }
+
+                if (!filterOnlyUnder3Stars) {
+                    items(CampaignChapter.entries, key = { it.name }) { chapter ->
+                        val currentFrontierChapter = CampaignChapter.forLevel(highestUnlocked)
+                        FilterChip(
+                            selected = chapter == currentFrontierChapter,
+                            onClick = {
+                                val targetIdx = chapterStartIndices[chapter] ?: 0
+                                scope.launch { listState.animateScrollToItem(targetIdx) }
+                            },
+                            label = { Text(stringResource(chapter.chipRes())) }
+                        )
+                    }
+                }
+            }
+        }
+
+        // 4+: Either Filtered Under-3-Star Grid OR Full 5-Chapter S-Winding Map
+        if (filterOnlyUnder3Stars) {
+            if (underThreeStarLevels.isEmpty()) {
+                item(key = "under_3_empty") {
+                    Surface(
+                        shape = RoundedCornerShape(18.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(28.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Star,
+                                contentDescription = null,
+                                tint = CrownGold,
+                                modifier = Modifier.size(36.dp)
+                            )
+                            Spacer(Modifier.height(10.dp))
+                            Text(
+                                text = stringResource(R.string.campaign_under_3_stars_empty),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
+                }
+            } else {
+                val filteredRows = underThreeStarLevels.chunked(5)
+                items(
+                    items = filteredRows,
+                    key = { "under3_row_${selectedSize}_${it.first()}" }
+                ) { levels ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        levels.forEach { level ->
+                            LevelNodeItem(
+                                level = level,
+                                record = progress.campaignRecord(selectedSize, level),
+                                unlocked = true,
+                                isFrontier = false,
+                                highlightNeedsThreeStars = true,
+                                onClick = { onPlayLevel(selectedSize, level) },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        repeat(5 - levels.size) {
+                            Spacer(Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+        } else {
+            CampaignChapter.entries.forEach { chapter ->
+                val chapterLevels = chapter.startLevel..chapter.endLevel
+                val chapterStars = chapterLevels.sumOf { lv ->
+                    progress.campaignRecord(selectedSize, lv)?.stars ?: 0
+                }
+                val chapterMaxStars = chapterLevels.count() * 3
+                val chapterUnder3Count = chapterLevels.count { lv ->
+                    (progress.campaignRecord(selectedSize, lv)?.stars ?: 0) in 1..2
+                }
+
+                item(key = "chapter_header_${selectedSize}_${chapter.name}") {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 6.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = stringResource(chapter.titleRes()),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.weight(1f)
+                            )
+
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                if (chapterStars == chapterMaxStars) {
+                                    Surface(
+                                        shape = RoundedCornerShape(8.dp),
+                                        color = CrownGold.copy(alpha = 0.2f)
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.campaign_chapter_all_3_stars),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = CrownGold,
+                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                        )
+                                    }
+                                } else if (chapterUnder3Count > 0) {
+                                    Surface(
+                                        shape = RoundedCornerShape(8.dp),
+                                        color = MaterialTheme.colorScheme.tertiaryContainer
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.campaign_chapter_need_3_stars, chapterUnder3Count),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                        )
+                                    }
+                                }
+
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Star,
+                                        contentDescription = null,
+                                        tint = CrownGold,
+                                        modifier = Modifier.size(15.dp)
+                                    )
+                                    Spacer(Modifier.width(3.dp))
+                                    Text(
+                                        text = "$chapterStars/$chapterMaxStars",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                val rows = chapterRows[chapter].orEmpty()
+                items(
+                    items = rows,
+                    key = { "row_${selectedSize}_${it.chapter.name}_${it.rowIndexInChapter}" }
+                ) { rowChunk ->
+                    WindingLevelRow(
+                        levels = rowChunk.levels,
+                        gridSize = selectedSize,
+                        highestUnlocked = highestUnlocked,
+                        progress = progress,
+                        onPlayLevel = onPlayLevel
+                    )
+                }
             }
         }
     }
@@ -328,7 +477,6 @@ private fun WindingLevelRow(
             .padding(vertical = 2.dp),
         contentAlignment = Alignment.Center
     ) {
-        // Horizontal winding path connector behind the 5 nodes
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
@@ -363,11 +511,13 @@ private fun WindingLevelRow(
                 val record = progress.campaignRecord(gridSize, level)
                 val unlocked = level <= highestUnlocked
                 val isFrontier = level == highestUnlocked
+                val needsThreeStars = (record?.stars ?: 0) in 1..2
                 LevelNodeItem(
                     level = level,
                     record = record,
                     unlocked = unlocked,
                     isFrontier = isFrontier,
+                    highlightNeedsThreeStars = needsThreeStars,
                     onClick = { if (unlocked) onPlayLevel(gridSize, level) }
                 )
             }
@@ -381,14 +531,16 @@ private fun LevelNodeItem(
     record: CampaignLevelRecord?,
     unlocked: Boolean,
     isFrontier: Boolean,
-    onClick: () -> Unit
+    highlightNeedsThreeStars: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val cleared = (record?.stars ?: 0) > 0
     val stars = record?.stars ?: 0
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
+        modifier = modifier
             .width(62.dp)
             .clip(RoundedCornerShape(14.dp))
             .clickable(enabled = unlocked, onClick = onClick)
@@ -397,12 +549,14 @@ private fun LevelNodeItem(
         Surface(
             shape = CircleShape,
             color = when {
-                cleared -> MaterialTheme.colorScheme.primary
+                cleared && stars == 3 -> MaterialTheme.colorScheme.primary
+                cleared -> MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
                 isFrontier -> MaterialTheme.colorScheme.primaryContainer
                 else -> MaterialTheme.colorScheme.surfaceVariant
             },
             border = when {
                 isFrontier -> BorderStroke(2.5.dp, MaterialTheme.colorScheme.primary)
+                highlightNeedsThreeStars -> BorderStroke(2.dp, CrownGold)
                 cleared -> null
                 else -> BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             },

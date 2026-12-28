@@ -55,25 +55,21 @@ class StreakLadderCalculatorTest {
     }
 
     @Test
-    fun streakShieldSavesOneMissedDayAndResetsWhenNoShield() {
+    fun consecutiveDayKeepsStreakAndMissedDayResetsStreak() {
         val day1 = LocalDate.of(2026, 12, 20)
+        val day2 = LocalDate.of(2026, 12, 21)
         val day3 = LocalDate.of(2026, 12, 22) // missed Dec 21
         val initial = UserProgress(
             currentStreak = 5,
             bestStreak = 5,
-            lastStreakDateIso = day1.toString(),
-            streakShields = 1
+            lastStreakDateIso = day1.toString()
         )
 
-        val (saved, consumed) = StreakLadderCalculator.reconcileStreakOnLaunch(initial, day3)
-        assertTrue(consumed)
-        assertEquals(5, saved.currentStreak)
-        assertEquals(0, saved.streakShields)
+        val kept = StreakLadderCalculator.reconcileStreakOnLaunch(initial, day2)
+        assertEquals(5, kept.currentStreak)
 
-        // Missing another day with 0 shields resets streak
-        val day5 = LocalDate.of(2026, 12, 24)
-        val (reset, consumed2) = StreakLadderCalculator.reconcileStreakOnLaunch(saved, day5)
-        assertFalse(consumed2)
+        val reset = StreakLadderCalculator.reconcileStreakOnLaunch(initial, day3)
         assertEquals(0, reset.currentStreak)
+        assertEquals(5, reset.bestStreak)
     }
 }

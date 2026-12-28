@@ -245,8 +245,6 @@ data class UserProgress(
     val currentStreak: Int = 0,
     val bestStreak: Int = 0,
     val lastStreakDateIso: String? = null,
-    val streakShields: Int = 1,
-    val lastShieldConsumedDateIso: String? = null,
     val ladderLp: Int = 0,
     val totalSolved: Int = 0,
     val perfectSolved: Int = 0,
@@ -309,7 +307,6 @@ data class UserProgress(
         const val UNLOCK_6_REQUIRED = 2
         const val UNLOCK_7_REQUIRED = 3
         const val UNLOCK_8_REQUIRED = 3
-        const val MAX_STREAK_SHIELDS = 2
         const val CAMPAIGN_LEVELS_PER_SIZE = 100
     }
 }

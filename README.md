@@ -11,7 +11,7 @@ Draw one continuous orthogonal trail starting from `1`, visit every numbered che
 - **Daily Gauntlet (`5×5 → 8×8`)**: 4 deterministic daily stages with streak tracking, Daily Crown rewards, 14-day archive backfill, and spoiler-free result sharing.
 - **400-Level Campaign Map**: 4 board sizes (`5×5`, `6×6`, `7×7`, `8×8`) × 100 levels each across 5 themed chapters with 3-star ratings and an S-winding progression map.
 - **Custom Practice**: Mix and match board sizes and mechanics for endless guaranteed-solvable boards.
-- **Streak Ladder & Shields**: 6 progression ranks, unlockable board palettes (*Jade Ceramic*, *Blueprint*, *Terracotta*, *Aurora*), and Streak Shields earned every 7-day streak.
+- **Streak Ladder**: 6 progression ranks and unlockable board palettes (*Jade Ceramic*, *Blueprint*, *Terracotta*, *Aurora*).
 - **Three Signature Mechanics**:
   - **One-Way Arrows**: Constrained exit direction and reverse-entry blocking.
   - **Paired Portals (`A` / `B`)**: Instant cross-grid warp generated via Hamiltonian Path-Splice.
