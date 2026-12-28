@@ -173,8 +173,22 @@
     <string name="settings_reset_progress">Reset Progress</string>
     <string name="settings_reset_confirm_title">Reset all progress?</string>
     <string name="settings_reset_confirm_body">This will clear your streak, ladder LP, and daily history on this device.</string>
+    <string name="settings_ad_privacy">Ad Privacy Options</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_confirm">Confirm</string>
     <string name="error_load_failed">Could not prepare puzzle. Tap to retry.</string>
     <string name="action_retry">Retry</string>
+
+    <!-- Rewarded Ads (Hint & Streak Rescue) -->
+    <string name="play_hint_ad_label">Ad Hint</string>
+    <string name="ad_hint_confirm_title">Watch Ad for a Hint?</string>
+    <string name="ad_hint_confirm_body">Watch a short video ad to get 1 Smart Hint (fixes wrong turns and reveals 2 steps). Your puzzle timer will pause while watching.</string>
+    <string name="ad_watch_cta">Watch Ad</string>
+    <string name="ad_not_completed_msg">Watch the full ad to receive your reward.</string>
+    <string name="ad_unavailable_msg">Ad is unavailable or offline. Please try again shortly.</string>
+    <string name="streak_rescue_title">Your %1$d-Day Streak Just Broke!</string>
+    <string name="streak_rescue_body">Missed yesterday? Watch 1 short ad today to restore your %1$d-day streak before it\'s gone.</string>
+    <string name="streak_rescue_cta">Watch Ad to Rescue</string>
+    <string name="streak_rescue_dismiss">Let it go</string>
+    <string name="streak_rescue_success">Streak restored! Clear Stage 1 today to keep it going.</string>
 </resources>

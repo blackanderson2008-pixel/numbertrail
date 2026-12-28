@@ -1,0 +1,6 @@
+# Copy this file to admob.properties (gitignored) and fill in your real AdMob IDs before release build.
+# Debug builds always use Google's official test IDs automatically.
+ADMOB_APP_ID=ca-app-pub-3940256099942544~3347511713
+ADMOB_REWARDED_HINT_UNIT_ID=ca-app-pub-3940256099942544/5224354917
+# Optional: leave blank or omit to share the same Rewarded Ad unit with Hint.
+ADMOB_REWARDED_RESCUE_UNIT_ID=

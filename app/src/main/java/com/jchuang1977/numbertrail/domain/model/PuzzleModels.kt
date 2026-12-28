@@ -241,10 +241,17 @@ data class CampaignLevelRecord(
 )
 
 @Serializable
+data class PendingStreakRescue(
+    val brokenStreak: Int,
+    val expiresOnDateIso: String
+)
+
+@Serializable
 data class UserProgress(
     val currentStreak: Int = 0,
     val bestStreak: Int = 0,
     val lastStreakDateIso: String? = null,
+    val pendingStreakRescue: PendingStreakRescue? = null,
     val ladderLp: Int = 0,
     val totalSolved: Int = 0,
     val perfectSolved: Int = 0,

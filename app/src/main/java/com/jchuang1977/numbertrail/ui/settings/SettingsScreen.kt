@@ -38,28 +38,33 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.jchuang1977.numbertrail.R
 import com.jchuang1977.numbertrail.domain.model.AppLanguage
 import com.jchuang1977.numbertrail.domain.model.AppSettings
 import com.jchuang1977.numbertrail.domain.model.ThemeMode
+import com.jchuang1977.numbertrail.ui.common.findActivity
 import com.jchuang1977.numbertrail.ui.play.RulesDialog
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     settings: AppSettings,
+    isPrivacyOptionsRequired: Boolean,
     onBack: () -> Unit,
     onSetThemeMode: (ThemeMode) -> Unit,
     onSetLanguage: (AppLanguage) -> Unit,
     onSetHaptics: (Boolean) -> Unit,
     onSetSound: (Boolean) -> Unit,
     onSetDeadEndAssist: (Boolean) -> Unit,
+    onOpenPrivacyOptions: (android.app.Activity?) -> Unit,
     onResetProgress: () -> Unit
 ) {
     var showResetDialog by remember { mutableStateOf(false) }
     var showRulesDialog by remember { mutableStateOf(false) }
+    val context = LocalContext.current
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -185,6 +190,18 @@ fun SettingsScreen(
                     .height(48.dp)
             ) {
                 Text(stringResource(R.string.rules_title))
+            }
+
+            if (isPrivacyOptionsRequired) {
+                OutlinedButton(
+                    onClick = { onOpenPrivacyOptions(context.findActivity()) },
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                ) {
+                    Text(stringResource(R.string.settings_ad_privacy))
+                }
             }
 
             Spacer(Modifier.weight(1f))

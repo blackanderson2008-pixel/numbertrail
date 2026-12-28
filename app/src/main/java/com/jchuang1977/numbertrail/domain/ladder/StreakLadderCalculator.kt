@@ -5,6 +5,7 @@ import com.jchuang1977.numbertrail.domain.model.CampaignLevelRecord
 import com.jchuang1977.numbertrail.domain.model.DailyDayRecord
 import com.jchuang1977.numbertrail.domain.model.DailyStageRecord
 import com.jchuang1977.numbertrail.domain.model.DailyStageTier
+import com.jchuang1977.numbertrail.domain.model.PendingStreakRescue
 import com.jchuang1977.numbertrail.domain.model.UserProgress
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -20,15 +21,59 @@ data class CompletionReward(
 object StreakLadderCalculator {
 
     /**
-     * Checks streak continuity on app launch: keeps streak when gap <= 1 day,
-     * otherwise resets currentStreak to 0.
+     * Checks streak continuity on app launch:
+     * - Clears any expired pendingStreakRescue (valid only on its expiry date).
+     * - gap <= 1 day: keeps streak intact.
+     * - gap == 2 days & currentStreak > 0: resets currentStreak to 0 and creates a one-day
+     *   PendingStreakRescue opportunity so the player can watch a rewarded ad to rescue it today.
+     * - gap >= 3 days: resets currentStreak to 0 with no rescue available.
      */
     fun reconcileStreakOnLaunch(progress: UserProgress, today: LocalDate): UserProgress {
-        val lastIso = progress.lastStreakDateIso ?: return progress
-        val lastDate = runCatching { LocalDate.parse(lastIso) }.getOrNull() ?: return progress
+        val cleanedRescue = progress.pendingStreakRescue?.takeIf { pending ->
+            val exp = runCatching { LocalDate.parse(pending.expiresOnDateIso) }.getOrNull()
+            exp != null && !today.isAfter(exp)
+        }
+        val base = if (cleanedRescue != progress.pendingStreakRescue) {
+            progress.copy(pendingStreakRescue = cleanedRescue)
+        } else {
+            progress
+        }
+
+        val lastIso = base.lastStreakDateIso ?: return base
+        val lastDate = runCatching { LocalDate.parse(lastIso) }.getOrNull() ?: return base
         val gap = ChronoUnit.DAYS.between(lastDate, today)
 
-        return if (gap <= 1L) progress else progress.copy(currentStreak = 0)
+        return when {
+            gap <= 1L -> base
+            gap == 2L && base.currentStreak > 0 -> base.copy(
+                currentStreak = 0,
+                pendingStreakRescue = PendingStreakRescue(
+                    brokenStreak = base.currentStreak,
+                    expiresOnDateIso = today.toString()
+                )
+            )
+            else -> base.copy(
+                currentStreak = 0,
+                pendingStreakRescue = if (gap >= 3L) null else base.pendingStreakRescue
+            )
+        }
+    }
+
+    fun applyStreakRescue(progress: UserProgress, today: LocalDate): UserProgress {
+        val pending = progress.pendingStreakRescue ?: return progress
+        if (pending.expiresOnDateIso != today.toString() || pending.brokenStreak <= 0) {
+            return progress.copy(pendingStreakRescue = null)
+        }
+        return progress.copy(
+            currentStreak = pending.brokenStreak,
+            bestStreak = maxOf(progress.bestStreak, pending.brokenStreak),
+            lastStreakDateIso = today.minusDays(1).toString(),
+            pendingStreakRescue = null
+        )
+    }
+
+    fun dismissStreakRescue(progress: UserProgress): UserProgress {
+        return progress.copy(pendingStreakRescue = null)
     }
 
     fun recordDailyStageWin(
@@ -109,6 +154,7 @@ object StreakLadderCalculator {
             currentStreak = newStreak,
             bestStreak = newBestStreak,
             lastStreakDateIso = newLastDateIso,
+            pendingStreakRescue = if (isToday) null else reconciled.pendingStreakRescue,
             ladderLp = reconciled.ladderLp + lpEarned,
             totalSolved = reconciled.totalSolved + if (alreadyClearedStage) 0 else 1,
             perfectSolved = reconciled.perfectSolved + if (!alreadyClearedStage && isPerfect) 1 else 0,

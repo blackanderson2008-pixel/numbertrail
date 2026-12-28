@@ -10,6 +10,8 @@ androidxLifecycle = "2.10.0"
 androidxComposeBom = "2026.03.01"
 androidxNavigation = "2.9.0"
 androidxDataStore = "1.1.4"
+playServicesAds = "25.6.0"
+userMessagingPlatform = "4.0.0"
 
 junit = "4.13.2"
 
@@ -29,6 +31,8 @@ androidx-compose-material-icons-extended = { group = "androidx.compose.material"
 
 androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "androidxNavigation" }
 androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "androidxDataStore" }
+google-play-services-ads = { module = "com.google.android.gms:play-services-ads", version.ref = "playServicesAds" }
+google-ump = { module = "com.google.android.ump:user-messaging-platform", version.ref = "userMessagingPlatform" }
 
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "kotlinxCoroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }

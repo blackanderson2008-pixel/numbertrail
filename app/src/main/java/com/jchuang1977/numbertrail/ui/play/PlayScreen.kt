@@ -35,6 +35,7 @@ import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.OndemandVideo
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Share
@@ -42,6 +43,7 @@ import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.WarningAmber
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -53,6 +55,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -88,6 +92,7 @@ import com.jchuang1977.numbertrail.domain.model.GamePhase
 import com.jchuang1977.numbertrail.domain.model.MoveRejectionReason
 import com.jchuang1977.numbertrail.domain.model.UserProgress
 import com.jchuang1977.numbertrail.ui.common.buildDailyShareText
+import com.jchuang1977.numbertrail.ui.common.findActivity
 import com.jchuang1977.numbertrail.ui.common.formatDuration
 import com.jchuang1977.numbertrail.ui.common.shareText
 import com.jchuang1977.numbertrail.ui.common.titleRes
@@ -136,7 +141,10 @@ fun PlayScreen(
         onDragTo = viewModel::onDragTo,
         onUndo = viewModel::onUndo,
         onClear = viewModel::onClear,
-        onHint = viewModel::onHint,
+        onHintClicked = viewModel::onHintClicked,
+        onConfirmWatchHintAd = { viewModel.onConfirmWatchHintAd(context.findActivity()) },
+        onDismissAdHintConfirm = viewModel::onDismissAdHintConfirmDialog,
+        onConsumeSnackbar = viewModel::onConsumeSnackbar,
         onPeek = viewModel::onPeekBlind,
         onStartBlindNow = viewModel::onStartBlindNow,
         onNewBoard = viewModel::onNewPracticeBoard,
@@ -170,7 +178,10 @@ fun PlayContent(
     onDragTo: (Cell) -> Unit,
     onUndo: () -> Unit,
     onClear: () -> Unit,
-    onHint: () -> Unit,
+    onHintClicked: () -> Unit,
+    onConfirmWatchHintAd: () -> Unit,
+    onDismissAdHintConfirm: () -> Unit,
+    onConsumeSnackbar: () -> Unit,
     onPeek: () -> Unit,
     onStartBlindNow: () -> Unit,
     onNewBoard: () -> Unit,
@@ -184,6 +195,16 @@ fun PlayContent(
     onShare: () -> Unit
 ) {
     val trail = uiState.trailState
+    val snackbarHostState = remember { SnackbarHostState() }
+    val snackbarText = uiState.snackbarMessageRes?.let { stringResource(it) }
+
+    LaunchedEffect(snackbarText) {
+        if (snackbarText != null) {
+            snackbarHostState.showSnackbar(snackbarText)
+            onConsumeSnackbar()
+        }
+    }
+
     val showStranded = uiState.settings.deadEndAssistEnabled &&
         trail != null &&
         trail.phase == GamePhase.PLAYING &&
@@ -191,6 +212,7 @@ fun PlayContent(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -537,10 +559,10 @@ fun PlayContent(
                             modifier = Modifier.weight(1f)
                         )
                         ThumbActionButton(
-                            icon = Icons.Rounded.Lightbulb,
-                            label = stringResource(R.string.play_hint),
-                            enabled = trail.phase == GamePhase.PLAYING,
-                            onClick = onHint,
+                            icon = Icons.Rounded.OndemandVideo,
+                            label = stringResource(R.string.play_hint_ad_label),
+                            enabled = trail.phase == GamePhase.PLAYING && !uiState.isShowingAd,
+                            onClick = onHintClicked,
                             modifier = Modifier.weight(1f)
                         )
                         when {
@@ -567,6 +589,37 @@ fun PlayContent(
                 }
             }
         }
+    }
+
+    if (uiState.showAdHintConfirmDialog) {
+        AlertDialog(
+            onDismissRequest = onDismissAdHintConfirm,
+            icon = {
+                Icon(
+                    imageVector = Icons.Rounded.OndemandVideo,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            },
+            title = { Text(stringResource(R.string.ad_hint_confirm_title)) },
+            text = { Text(stringResource(R.string.ad_hint_confirm_body)) },
+            dismissButton = {
+                TextButton(onClick = onDismissAdHintConfirm) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
+            confirmButton = {
+                Button(onClick = onConfirmWatchHintAd) {
+                    Icon(
+                        imageVector = Icons.Rounded.PlayArrow,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text(stringResource(R.string.ad_watch_cta))
+                }
+            }
+        )
     }
 
     if (uiState.showRulesDialog) {

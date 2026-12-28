@@ -11,6 +11,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val container = (application as NumberTrailApplication).container
+        container.rewardedAdGateway.initializeWithConsent(this)
         setContent {
             NumberTrailApp(container = container)
         }

@@ -173,8 +173,22 @@
     <string name="settings_reset_progress">重置所有進度</string>
     <string name="settings_reset_confirm_title">確定重置所有紀錄？</string>
     <string name="settings_reset_confirm_body">這將清除本機的連勝天數、天梯段位、每日紀錄與最佳時間，且無法復原。</string>
+    <string name="settings_ad_privacy">廣告隱私設定</string>
     <string name="action_cancel">取消</string>
     <string name="action_confirm">確定</string>
     <string name="error_load_failed">盤面載入失敗，請點擊重試。</string>
     <string name="action_retry">重試</string>
+
+    <!-- Rewarded Ads (Hint & Streak Rescue) -->
+    <string name="play_hint_ad_label">廣告提示</string>
+    <string name="ad_hint_confirm_title">觀看廣告取得提示？</string>
+    <string name="ad_hint_confirm_body">觀看一支短片廣告即可獲得 1 次智慧提示（自動修正走歪並推進 2 格）。觀看期間關卡計時將自動暫停。</string>
+    <string name="ad_watch_cta">觀看廣告</string>
+    <string name="ad_not_completed_msg">需完整觀看廣告才能獲得獎勵喔。</string>
+    <string name="ad_unavailable_msg">目前無網路連線或廣告載入中，請稍後再試。</string>
+    <string name="streak_rescue_title">你的 %1$d 天連勝昨天剛中斷！</string>
+    <string name="streak_rescue_body">觀看 1 支短片廣告即可立刻搶救回 %1$d 天連勝紀錄（限今日有效）。</string>
+    <string name="streak_rescue_cta">看廣告搶救</string>
+    <string name="streak_rescue_dismiss">放棄</string>
+    <string name="streak_rescue_success">連勝已成功搶救！今天過關即可繼續延續。</string>
 </resources>

@@ -1,8 +1,13 @@
 package com.jchuang1977.numbertrail.ui
 
+import android.app.Activity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.jchuang1977.numbertrail.R
+import com.jchuang1977.numbertrail.data.ads.AdPlacement
+import com.jchuang1977.numbertrail.data.ads.AdShowOutcome
+import com.jchuang1977.numbertrail.data.ads.RewardedAdGateway
 import com.jchuang1977.numbertrail.data.local.AppPreferencesStore
 import com.jchuang1977.numbertrail.domain.ladder.StreakLadderCalculator
 import com.jchuang1977.numbertrail.domain.model.AppLanguage
@@ -20,7 +25,8 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 class AppViewModel(
-    private val store: AppPreferencesStore
+    private val store: AppPreferencesStore,
+    private val rewardedAdGateway: RewardedAdGateway
 ) : ViewModel() {
 
     val progress: StateFlow<UserProgress> = store.progressFlow.stateIn(
@@ -35,8 +41,13 @@ class AppViewModel(
         initialValue = AppSettings()
     )
 
+    val isPrivacyOptionsRequired: StateFlow<Boolean> = rewardedAdGateway.isPrivacyOptionsRequired
+
     private val _selectedDailyDate = MutableStateFlow(LocalDate.now())
     val selectedDailyDate: StateFlow<LocalDate> = _selectedDailyDate.asStateFlow()
+
+    private val _dailySnackbarRes = MutableStateFlow<Int?>(null)
+    val dailySnackbarRes: StateFlow<Int?> = _dailySnackbarRes.asStateFlow()
 
     init {
         viewModelScope.launch {
@@ -48,11 +59,55 @@ class AppViewModel(
             if (reconciled != current) {
                 store.updateProgress { reconciled }
             }
+            if (reconciled.pendingStreakRescue != null) {
+                rewardedAdGateway.preload(AdPlacement.STREAK_RESCUE)
+            }
         }
     }
 
     fun selectDailyDate(date: LocalDate) {
         _selectedDailyDate.value = date
+    }
+
+    fun onWatchAdToRescueStreak(activity: Activity?) {
+        if (activity == null) {
+            _dailySnackbarRes.value = R.string.ad_unavailable_msg
+            return
+        }
+        rewardedAdGateway.showRewardedAd(activity, AdPlacement.STREAK_RESCUE) { outcome ->
+            when (outcome) {
+                is AdShowOutcome.Rewarded -> {
+                    viewModelScope.launch {
+                        store.updateProgress { prog ->
+                            StreakLadderCalculator.applyStreakRescue(prog, LocalDate.now())
+                        }
+                        _dailySnackbarRes.value = R.string.streak_rescue_success
+                    }
+                }
+                AdShowOutcome.DismissedWithoutReward -> {
+                    _dailySnackbarRes.value = R.string.ad_not_completed_msg
+                }
+                is AdShowOutcome.Unavailable -> {
+                    _dailySnackbarRes.value = R.string.ad_unavailable_msg
+                }
+            }
+        }
+    }
+
+    fun onDismissStreakRescue() {
+        viewModelScope.launch {
+            store.updateProgress { StreakLadderCalculator.dismissStreakRescue(it) }
+        }
+    }
+
+    fun onConsumeDailySnackbar() {
+        _dailySnackbarRes.value = null
+    }
+
+    fun onShowPrivacyOptions(activity: Activity?) {
+        if (activity != null) {
+            rewardedAdGateway.showPrivacyOptionsForm(activity) {}
+        }
     }
 
     fun setThemeMode(mode: ThemeMode) {
@@ -97,10 +152,13 @@ class AppViewModel(
         }
     }
 
-    class Factory(private val store: AppPreferencesStore) : ViewModelProvider.Factory {
+    class Factory(
+        private val store: AppPreferencesStore,
+        private val rewardedAdGateway: RewardedAdGateway
+    ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return AppViewModel(store) as T
+            return AppViewModel(store, rewardedAdGateway) as T
         }
     }
 }

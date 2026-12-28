@@ -55,21 +55,51 @@ class StreakLadderCalculatorTest {
     }
 
     @Test
-    fun consecutiveDayKeepsStreakAndMissedDayResetsStreak() {
+    fun consecutiveDayKeepsStreakAndMissedOneDayOffersRescue() {
         val day1 = LocalDate.of(2026, 12, 20)
         val day2 = LocalDate.of(2026, 12, 21)
-        val day3 = LocalDate.of(2026, 12, 22) // missed Dec 21
+        val day3 = LocalDate.of(2026, 12, 22) // missed Dec 21 (gap == 2)
+        val day4 = LocalDate.of(2026, 12, 23) // missed 2 days (gap == 3)
         val initial = UserProgress(
-            currentStreak = 5,
-            bestStreak = 5,
+            currentStreak = 9,
+            bestStreak = 9,
             lastStreakDateIso = day1.toString()
         )
 
         val kept = StreakLadderCalculator.reconcileStreakOnLaunch(initial, day2)
-        assertEquals(5, kept.currentStreak)
+        assertEquals(9, kept.currentStreak)
+        assertEquals(null, kept.pendingStreakRescue)
 
-        val reset = StreakLadderCalculator.reconcileStreakOnLaunch(initial, day3)
-        assertEquals(0, reset.currentStreak)
-        assertEquals(5, reset.bestStreak)
+        // Missing exactly 1 day creates a same-day rescue offer
+        val broken = StreakLadderCalculator.reconcileStreakOnLaunch(initial, day3)
+        assertEquals(0, broken.currentStreak)
+        assertEquals(9, broken.pendingStreakRescue?.brokenStreak)
+        assertEquals(day3.toString(), broken.pendingStreakRescue?.expiresOnDateIso)
+
+        // Rescuing via ad restores streak = 9 and sets lastStreakDateIso = yesterday (day2)
+        val rescued = StreakLadderCalculator.applyStreakRescue(broken, day3)
+        assertEquals(9, rescued.currentStreak)
+        assertEquals(day2.toString(), rescued.lastStreakDateIso)
+        assertEquals(null, rescued.pendingStreakRescue)
+
+        // Winning Stage 1 on day3 now cleanly advances streak to 10!
+        val afterWin = StreakLadderCalculator.recordDailyStageWin(
+            progress = rescued,
+            challengeDate = day3,
+            today = day3,
+            stageIndex = 0,
+            gridSize = 5,
+            elapsedSeconds = 20,
+            hintsUsed = 0,
+            peeksUsed = 0,
+            isBlind = false
+        )
+        assertEquals(10, afterWin.updatedProgress.currentStreak)
+        assertEquals(10, afterWin.updatedProgress.bestStreak)
+
+        // Letting rescue expire to next day clears pendingStreakRescue
+        val expired = StreakLadderCalculator.reconcileStreakOnLaunch(broken, day4)
+        assertEquals(0, expired.currentStreak)
+        assertEquals(null, expired.pendingStreakRescue)
     }
 }

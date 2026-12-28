@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.OndemandVideo
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Share
@@ -35,10 +36,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,8 +59,10 @@ import com.jchuang1977.numbertrail.domain.daily.DailyStageMeta
 import com.jchuang1977.numbertrail.domain.model.DailyDayRecord
 import com.jchuang1977.numbertrail.domain.model.DailyStageRecord
 import com.jchuang1977.numbertrail.domain.model.LadderRank
+import com.jchuang1977.numbertrail.domain.model.PendingStreakRescue
 import com.jchuang1977.numbertrail.domain.model.UserProgress
 import com.jchuang1977.numbertrail.ui.common.buildDailyShareText
+import com.jchuang1977.numbertrail.ui.common.findActivity
 import com.jchuang1977.numbertrail.ui.common.formatDuration
 import com.jchuang1977.numbertrail.ui.common.shareText
 import com.jchuang1977.numbertrail.ui.common.titleRes
@@ -70,7 +76,11 @@ import java.time.format.DateTimeFormatter
 fun DailyHubScreen(
     progress: UserProgress,
     selectedDate: LocalDate,
+    snackbarMessageRes: Int?,
+    onConsumeSnackbar: () -> Unit,
     onSelectDate: (LocalDate) -> Unit,
+    onWatchAdToRescueStreak: (android.app.Activity?) -> Unit,
+    onDismissStreakRescue: () -> Unit,
     onPlayStage: (LocalDate, Int) -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier
@@ -81,40 +91,62 @@ fun DailyHubScreen(
     val dayRecord = progress.dailyRecords[dateIso]
     val recentDates = remember(today) { (0L..13L).map { today.minusDays(it) } }
     val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+    val snackbarText = snackbarMessageRes?.let { stringResource(it) }
 
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        // Header row
-        item(key = "header") {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column {
-                    Text(
-                        text = stringResource(R.string.daily_title),
-                        style = MaterialTheme.typography.headlineMedium
-                    )
-                    Text(
-                        text = stringResource(R.string.daily_subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+    LaunchedEffect(snackbarText) {
+        if (snackbarText != null) {
+            snackbarHostState.showSnackbar(snackbarText)
+            onConsumeSnackbar()
+        }
+    }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            // Header row
+            item(key = "header") {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column {
+                        Text(
+                            text = stringResource(R.string.daily_title),
+                            style = MaterialTheme.typography.headlineMedium
+                        )
+                        Text(
+                            text = stringResource(R.string.daily_subtitle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    IconButton(onClick = onOpenSettings) {
+                        Icon(
+                            imageVector = Icons.Rounded.Settings,
+                            contentDescription = stringResource(R.string.settings_title)
+                        )
+                    }
                 }
-                IconButton(onClick = onOpenSettings) {
-                    Icon(
-                        imageVector = Icons.Rounded.Settings,
-                        contentDescription = stringResource(R.string.settings_title)
+            }
+
+            // One-day Streak Rescue Card when yesterday was missed
+            val pendingRescue = progress.pendingStreakRescue
+            if (pendingRescue != null && pendingRescue.expiresOnDateIso == today.toString()) {
+                item(key = "streak_rescue_card") {
+                    StreakRescueCard(
+                        rescue = pendingRescue,
+                        onWatchAd = { onWatchAdToRescueStreak(context.findActivity()) },
+                        onDismiss = onDismissStreakRescue
                     )
                 }
             }
-        }
 
-        // Streak & Rank Hero Card
+            // Streak & Rank Hero Card
         item(key = "streak_hero") {
             StreakHeroCard(progress = progress, dayRecord = dayRecord, isToday = selectedDate == today)
         }
@@ -209,6 +241,90 @@ fun DailyHubScreen(
                         record = rec,
                         onClick = { onSelectDate(date) }
                     )
+                }
+            }
+        }
+        }
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
+    }
+}
+
+@Composable
+private fun StreakRescueCard(
+    rescue: PendingStreakRescue,
+    onWatchAd: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    Card(
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
+        border = BorderStroke(1.5.dp, StreakFlameEnd)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(Brush.linearGradient(listOf(StreakFlameStart, StreakFlameEnd))),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.LocalFireDepartment,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.streak_rescue_title, rescue.brokenStreak),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onTertiaryContainer
+                    )
+                    Text(
+                        text = stringResource(R.string.streak_rescue_body, rescue.brokenStreak),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.85f)
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Button(
+                    onClick = onWatchAd,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.OndemandVideo,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.streak_rescue_cta), maxLines = 1)
+                }
+                TextButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.height(48.dp)
+                ) {
+                    Text(stringResource(R.string.streak_rescue_dismiss))
                 }
             }
         }

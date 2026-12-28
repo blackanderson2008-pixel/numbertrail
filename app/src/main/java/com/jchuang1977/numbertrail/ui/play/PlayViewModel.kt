@@ -1,8 +1,15 @@
 package com.jchuang1977.numbertrail.ui.play
 
+import android.app.Activity
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.jchuang1977.numbertrail.R
+import com.jchuang1977.numbertrail.data.ads.AdPlacement
+import com.jchuang1977.numbertrail.data.ads.AdShowOutcome
+import com.jchuang1977.numbertrail.data.ads.RewardedAdGateway
+import com.jchuang1977.numbertrail.data.ads.RewardedAdLoadState
 import com.jchuang1977.numbertrail.data.audio.SynthesizedSoundEngine
 import com.jchuang1977.numbertrail.data.local.AppPreferencesStore
 import com.jchuang1977.numbertrail.domain.campaign.CampaignFactory
@@ -77,6 +84,10 @@ data class PlayUiState(
     val shakeTrigger: Int = 0,
     val showWinSheet: Boolean = false,
     val showRulesDialog: Boolean = false,
+    val showAdHintConfirmDialog: Boolean = false,
+    val isShowingAd: Boolean = false,
+    val adLoadState: RewardedAdLoadState = RewardedAdLoadState.IDLE,
+    @param:StringRes val snackbarMessageRes: Int? = null,
     val reward: CompletionReward? = null,
     val settings: AppSettings = AppSettings()
 ) {
@@ -107,7 +118,8 @@ data class PlayUiState(
 class PlayViewModel(
     private val initialArgs: PlayLaunchArgs,
     private val store: AppPreferencesStore,
-    private val soundEngine: SynthesizedSoundEngine
+    private val soundEngine: SynthesizedSoundEngine,
+    private val rewardedAdGateway: RewardedAdGateway
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PlayUiState(args = initialArgs))
@@ -127,6 +139,12 @@ class PlayViewModel(
                 _uiState.update { it.copy(settings = settings) }
             }
         }
+        viewModelScope.launch {
+            rewardedAdGateway.loadState.collect { adState ->
+                _uiState.update { it.copy(adLoadState = adState) }
+            }
+        }
+        rewardedAdGateway.preload(AdPlacement.HINT)
         loadPuzzle(initialArgs, allowRestore = true)
     }
 
@@ -273,11 +291,54 @@ class PlayViewModel(
         persistSnapshot(next)
     }
 
-    fun onHint() {
+    fun onHintClicked() {
         val current = _uiState.value.trailState ?: return
         if (current.phase != GamePhase.PLAYING) return
-        val next = TrailEngine.applySmartHint(current)
-        applyTransition(current, next)
+        if (_uiState.value.isShowingAd) return
+        rewardedAdGateway.preload(AdPlacement.HINT)
+        _uiState.update { it.copy(showAdHintConfirmDialog = true) }
+    }
+
+    fun onDismissAdHintConfirmDialog() {
+        _uiState.update { it.copy(showAdHintConfirmDialog = false) }
+    }
+
+    fun onConfirmWatchHintAd(activity: Activity?) {
+        val current = _uiState.value.trailState ?: return
+        if (current.phase != GamePhase.PLAYING) return
+        if (activity == null) {
+            _uiState.update {
+                it.copy(
+                    showAdHintConfirmDialog = false,
+                    snackbarMessageRes = R.string.ad_unavailable_msg
+                )
+            }
+            return
+        }
+
+        _uiState.update { it.copy(showAdHintConfirmDialog = false, isShowingAd = true) }
+        rewardedAdGateway.showRewardedAd(activity, AdPlacement.HINT) { outcome ->
+            _uiState.update { it.copy(isShowingAd = false) }
+            when (outcome) {
+                is AdShowOutcome.Rewarded -> {
+                    val latest = _uiState.value.trailState ?: return@showRewardedAd
+                    if (latest.phase == GamePhase.PLAYING) {
+                        val next = TrailEngine.applySmartHint(latest)
+                        applyTransition(latest, next)
+                    }
+                }
+                AdShowOutcome.DismissedWithoutReward -> {
+                    _uiState.update { it.copy(snackbarMessageRes = R.string.ad_not_completed_msg) }
+                }
+                is AdShowOutcome.Unavailable -> {
+                    _uiState.update { it.copy(snackbarMessageRes = R.string.ad_unavailable_msg) }
+                }
+            }
+        }
+    }
+
+    fun onConsumeSnackbar() {
+        _uiState.update { it.copy(snackbarMessageRes = null) }
     }
 
     fun onStartBlindNow() {
@@ -475,7 +536,7 @@ class PlayViewModel(
             while (true) {
                 delay(1000L)
                 val state = _uiState.value
-                if (state.showRulesDialog) continue // Pause countdown while reading tutorial
+                if (state.showRulesDialog || state.showAdHintConfirmDialog || state.isShowingAd) continue
                 val rem = state.blindPreviewRemaining - 1
                 if (rem <= 0) {
                     onStartBlindNow()
@@ -493,7 +554,8 @@ class PlayViewModel(
             while (true) {
                 delay(1000L)
                 val state = _uiState.value
-                if (state.trailState?.phase == GamePhase.PLAYING && !state.showRulesDialog) {
+                val paused = state.showRulesDialog || state.showAdHintConfirmDialog || state.isShowingAd
+                if (state.trailState?.phase == GamePhase.PLAYING && !paused) {
                     _uiState.update { it.copy(elapsedSeconds = it.elapsedSeconds + 1) }
                 }
             }
@@ -530,11 +592,12 @@ class PlayViewModel(
     class Factory(
         private val args: PlayLaunchArgs,
         private val store: AppPreferencesStore,
-        private val soundEngine: SynthesizedSoundEngine
+        private val soundEngine: SynthesizedSoundEngine,
+        private val rewardedAdGateway: RewardedAdGateway
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return PlayViewModel(args, store, soundEngine) as T
+            return PlayViewModel(args, store, soundEngine, rewardedAdGateway) as T
         }
     }
 }

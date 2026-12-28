@@ -13,6 +13,25 @@ val keystoreProperties = Properties().apply {
     }
 }
 
+// Optional local AdMob production IDs (never committed to Git).
+// Debug builds ALWAYS force Google's official test IDs.
+val admobPropertiesFile = rootProject.file("admob.properties")
+val admobProperties = Properties().apply {
+    if (admobPropertiesFile.exists()) {
+        admobPropertiesFile.inputStream().use { load(it) }
+    }
+}
+
+val testAdMobAppId = "ca-app-pub-3940256099942544~3347511713"
+val testRewardedUnitId = "ca-app-pub-3940256099942544/5224354917"
+
+val releaseAdMobAppId = admobProperties.getProperty("ADMOB_APP_ID")
+    ?.takeIf { it.isNotBlank() } ?: testAdMobAppId
+val releaseHintUnitId = admobProperties.getProperty("ADMOB_REWARDED_HINT_UNIT_ID")
+    ?.takeIf { it.isNotBlank() } ?: testRewardedUnitId
+val releaseRescueUnitId = admobProperties.getProperty("ADMOB_REWARDED_RESCUE_UNIT_ID")
+    ?.takeIf { it.isNotBlank() } ?: releaseHintUnitId
+
 android {
     namespace = "com.jchuang1977.numbertrail"
     compileSdk = 36
@@ -42,9 +61,17 @@ android {
     }
 
     buildTypes {
+        debug {
+            manifestPlaceholders["ADMOB_APP_ID"] = testAdMobAppId
+            buildConfigField("String", "ADMOB_REWARDED_HINT_UNIT_ID", "\"$testRewardedUnitId\"")
+            buildConfigField("String", "ADMOB_REWARDED_RESCUE_UNIT_ID", "\"$testRewardedUnitId\"")
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            manifestPlaceholders["ADMOB_APP_ID"] = releaseAdMobAppId
+            buildConfigField("String", "ADMOB_REWARDED_HINT_UNIT_ID", "\"$releaseHintUnitId\"")
+            buildConfigField("String", "ADMOB_REWARDED_RESCUE_UNIT_ID", "\"$releaseRescueUnitId\"")
             if (keystorePropertiesFile.exists()) {
                 signingConfig = signingConfigs.getByName("release")
             }
@@ -63,7 +90,7 @@ android {
     buildFeatures {
         compose = true
         aidl = false
-        buildConfig = false
+        buildConfig = true
         shaders = false
     }
 
@@ -96,6 +123,8 @@ dependencies {
 
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.datastore.preferences)
+    implementation(libs.google.play.services.ads)
+    implementation(libs.google.ump)
 
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)

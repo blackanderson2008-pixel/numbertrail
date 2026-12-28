@@ -69,10 +69,17 @@ data class PlayRoute(
 
 @Composable
 fun NumberTrailApp(container: AppContainer) {
-    val appViewModel: AppViewModel = viewModel(factory = AppViewModel.Factory(container.preferencesStore))
+    val appViewModel: AppViewModel = viewModel(
+        factory = AppViewModel.Factory(
+            store = container.preferencesStore,
+            rewardedAdGateway = container.rewardedAdGateway
+        )
+    )
     val progress by appViewModel.progress.collectAsStateWithLifecycle()
     val settings by appViewModel.settings.collectAsStateWithLifecycle()
     val selectedDailyDate by appViewModel.selectedDailyDate.collectAsStateWithLifecycle()
+    val dailySnackbarRes by appViewModel.dailySnackbarRes.collectAsStateWithLifecycle()
+    val isPrivacyOptionsRequired by appViewModel.isPrivacyOptionsRequired.collectAsStateWithLifecycle()
 
     NumberTrailTheme(
         themeMode = settings.themeMode,
@@ -156,7 +163,11 @@ fun NumberTrailApp(container: AppContainer) {
                     DailyHubScreen(
                         progress = progress,
                         selectedDate = selectedDailyDate,
+                        snackbarMessageRes = dailySnackbarRes,
+                        onConsumeSnackbar = appViewModel::onConsumeDailySnackbar,
                         onSelectDate = appViewModel::selectDailyDate,
+                        onWatchAdToRescueStreak = appViewModel::onWatchAdToRescueStreak,
+                        onDismissStreakRescue = appViewModel::onDismissStreakRescue,
                         onPlayStage = { date, stageIndex ->
                             navController.navigate(
                                 PlayRoute(
@@ -213,12 +224,14 @@ fun NumberTrailApp(container: AppContainer) {
                 composable<SettingsRoute> {
                     SettingsScreen(
                         settings = settings,
+                        isPrivacyOptionsRequired = isPrivacyOptionsRequired,
                         onBack = { navController.popBackStack() },
                         onSetThemeMode = appViewModel::setThemeMode,
                         onSetLanguage = appViewModel::setLanguage,
                         onSetHaptics = appViewModel::setHapticsEnabled,
                         onSetSound = appViewModel::setSoundEnabled,
                         onSetDeadEndAssist = appViewModel::setDeadEndAssistEnabled,
+                        onOpenPrivacyOptions = appViewModel::onShowPrivacyOptions,
                         onResetProgress = appViewModel::resetProgress
                     )
                 }
@@ -241,7 +254,8 @@ fun NumberTrailApp(container: AppContainer) {
                         factory = PlayViewModel.Factory(
                             args = args,
                             store = container.preferencesStore,
-                            soundEngine = container.soundEngine
+                            soundEngine = container.soundEngine,
+                            rewardedAdGateway = container.rewardedAdGateway
                         )
                     )
                     PlayScreen(
